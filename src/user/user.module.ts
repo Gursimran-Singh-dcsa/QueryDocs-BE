@@ -9,5 +9,6 @@ import { ProjectUsersModule } from '../project_users/project_users.module';
   imports: [TypeOrmModule.forFeature([User]), ProjectUsersModule],
   controllers: [UserController],
   providers: [UserService],
+  exports: [UserService],
 })
 export class UserModule {}

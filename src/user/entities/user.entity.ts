@@ -2,13 +2,9 @@ import {
   Entity,
   PrimaryGeneratedColumn,
   Column,
-  ManyToOne,
-  JoinColumn,
   CreateDateColumn,
   UpdateDateColumn,
 } from 'typeorm';
-
-import { Role } from '../../roles/entities/role.entity';
 
 @Entity('users')
 export class User {
@@ -33,9 +29,8 @@ export class User {
   @Column()
   password: string;
 
-  @ManyToOne(() => Role)
-  @JoinColumn({ name: 'role_id' })
-  role: Role;
+  @Column({ default: false })
+  isSuperAdmin: boolean;
 
   @CreateDateColumn()
   createdAt: Date;
