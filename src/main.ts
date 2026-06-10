@@ -2,12 +2,15 @@ import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { RolesService } from './roles/roles.service';
+import { UserService } from './user/user.service';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const roleService = app.get(RolesService);
+  const userService = app.get(UserService);
 
   await roleService.seedRoles();
+  await userService.seedSuperAdmin();
 
   // Swagger configuration
   const config = new DocumentBuilder()

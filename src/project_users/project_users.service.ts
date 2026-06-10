@@ -55,4 +55,11 @@ export class ProjectUsersService {
     await this.projectUserRepository.remove(projectUser);
     return { message: `ProjectUser with ID ${id} has been deleted` };
   }
+
+  async findAllByUserId(userId: number): Promise<ProjectUser[]> {
+    return this.projectUserRepository.find({
+      where: { user: { id: userId } },
+      relations: { user: true, project: true },
+    });
+  }
 }

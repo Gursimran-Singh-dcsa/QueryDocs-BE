@@ -24,4 +24,18 @@ export class CreateUserDto {
 
   @ApiProperty({ example: 1, description: 'Role ID', required: false })
   roleId?: number;
+
+  @ApiProperty({
+    example: 1,
+    description: 'Project ID to assign user to',
+    required: false,
+  })
+  projectId?: number;
+
+  @ApiProperty({
+    example: 'ADMIN',
+    description: 'Project role (ADMIN, SUPER_USER, USER)',
+    required: false,
+  })
+  projectRole?: string;
 }
