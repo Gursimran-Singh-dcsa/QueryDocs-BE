@@ -1,26 +1,58 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { CreateProjectUserDto } from './dto/create-project_user.dto';
 import { UpdateProjectUserDto } from './dto/update-project_user.dto';
+import { ProjectUser, ProjectRole } from './entities/project_user.entity';
 
 @Injectable()
 export class ProjectUsersService {
-  create(createProjectUserDto: CreateProjectUserDto) {
-    return 'This action adds a new projectUser';
+  constructor(
+    @InjectRepository(ProjectUser)
+    private readonly projectUserRepository: Repository<ProjectUser>,
+  ) {}
+
+  async create(
+    createProjectUserDto: CreateProjectUserDto,
+  ): Promise<ProjectUser> {
+    const projectUser = this.projectUserRepository.create({
+      user: { id: createProjectUserDto.userId },
+      project: { id: createProjectUserDto.projectId },
+      projectRole:
+        (createProjectUserDto.projectRole as ProjectRole) || ProjectRole.USER,
+    });
+    return this.projectUserRepository.save(projectUser);
   }
 
-  findAll() {
-    return `This action returns all projectUsers`;
+  async findAll(): Promise<ProjectUser[]> {
+    return this.projectUserRepository.find({
+      relations: { user: true, project: true },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} projectUser`;
+  async findOne(id: number): Promise<ProjectUser> {
+    const projectUser = await this.projectUserRepository.findOne({
+      where: { id },
+      relations: { user: true, project: true },
+    });
+    if (!projectUser) {
+      throw new NotFoundException(`ProjectUser with ID ${id} not found`);
+    }
+    return projectUser;
   }
 
-  update(id: number, updateProjectUserDto: UpdateProjectUserDto) {
-    return `This action updates a #${id} projectUser`;
+  async update(
+    id: number,
+    updateProjectUserDto: UpdateProjectUserDto,
+  ): Promise<ProjectUser> {
+    const projectUser = await this.findOne(id);
+    Object.assign(projectUser, updateProjectUserDto);
+    return this.projectUserRepository.save(projectUser);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} projectUser`;
+  async remove(id: number): Promise<{ message: string }> {
+    const projectUser = await this.findOne(id);
+    await this.projectUserRepository.remove(projectUser);
+    return { message: `ProjectUser with ID ${id} has been deleted` };
   }
 }
