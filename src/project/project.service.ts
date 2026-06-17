@@ -4,12 +4,15 @@ import { Repository } from 'typeorm';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { Project } from './entities/project.entity';
+import { ProjectUser } from '../project_users/entities/project_user.entity';
 
 @Injectable()
 export class ProjectService {
   constructor(
     @InjectRepository(Project)
     private readonly projectRepository: Repository<Project>,
+    @InjectRepository(ProjectUser)
+    private readonly projectUserRepository: Repository<ProjectUser>,
   ) {}
 
   async create(createProjectDto: CreateProjectDto): Promise<Project> {
@@ -45,5 +48,18 @@ export class ProjectService {
     project.isDeleted = true;
     await this.projectRepository.save(project);
     return { message: `Project with ID ${id} has been deleted` };
+  }
+
+  async getProjectsByUserId(userId: number): Promise<Project[]> {
+    return this.projectRepository
+      .createQueryBuilder('project')
+      .innerJoinAndSelect(
+        'project.projectUsers',
+        'pu',
+        'pu.user_id = :userId',
+        { userId },
+      )
+      .where('project.isDeleted = false')
+      .getMany();
   }
 }
